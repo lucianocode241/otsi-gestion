@@ -1,0 +1,747 @@
+
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --otsi-primary:#0F5132;
+    --otsi-primary-light:#198754;
+    --otsi-primary-hover:#0a3d24;
+    --otsi-accent:#20c997;
+    --sidebar-w:220px;
+    --topbar-h:56px;
+  }
+  body{font-family:system-ui,sans-serif;background:var(--color-background-tertiary);color:var(--color-text-primary);font-size:14px}
+  .app-shell{display:flex;height:600px;overflow:hidden;border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary)}
+  /* SIDEBAR */
+  .sidebar{width:var(--sidebar-w);background:var(--otsi-primary);display:flex;flex-direction:column;flex-shrink:0;overflow:hidden}
+  .sidebar-brand{padding:16px 14px 12px;border-bottom:1px solid rgba(255,255,255,.12)}
+  .sidebar-brand .brand-name{color:#fff;font-size:15px;font-weight:500;letter-spacing:.3px}
+  .sidebar-brand .brand-sub{color:rgba(255,255,255,.5);font-size:11px;margin-top:2px}
+  .nav-section{padding:10px 0;flex:1;overflow-y:auto}
+  .nav-section::-webkit-scrollbar{width:4px}
+  .nav-section::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:4px}
+  .nav-item{display:flex;align-items:center;gap:9px;padding:8px 14px;cursor:pointer;color:rgba(255,255,255,.7);font-size:13px;transition:background .12s,color .12s;position:relative}
+  .nav-item:hover{background:rgba(255,255,255,.08);color:#fff}
+  .nav-item.active{background:rgba(255,255,255,.15);color:#fff}
+  .nav-item i{font-size:17px;width:20px;text-align:center;flex-shrink:0}
+  .nav-badge{margin-left:auto;background:#e74c3c;color:#fff;font-size:10px;padding:2px 6px;border-radius:20px;font-weight:500}
+  .sidebar-footer{padding:12px 14px;border-top:1px solid rgba(255,255,255,.12)}
+  .user-chip{display:flex;align-items:center;gap:9px;cursor:pointer}
+  .user-avatar{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:500;flex-shrink:0}
+  .user-name{color:rgba(255,255,255,.85);font-size:12px;flex:1}
+  .user-role{color:rgba(255,255,255,.45);font-size:10px}
+  /* MAIN */
+  .main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+  .topbar{height:var(--topbar-h);background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;padding:0 20px;gap:12px;flex-shrink:0}
+  .topbar-title{font-size:15px;font-weight:500;flex:1}
+  .topbar-actions{display:flex;align-items:center;gap:8px}
+  .icon-btn{width:34px;height:34px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--color-text-secondary);position:relative}
+  .icon-btn:hover{background:var(--color-background-secondary)}
+  .notif-dot{position:absolute;top:6px;right:6px;width:7px;height:7px;background:#e74c3c;border-radius:50%}
+  .content{flex:1;overflow-y:auto;padding:20px}
+  .content::-webkit-scrollbar{width:5px}
+  .content::-webkit-scrollbar-thumb{background:var(--color-border-secondary);border-radius:4px}
+  /* PAGES */
+  .page{display:none}
+  .page.active{display:block}
+  /* KPI GRID */
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+  .kpi-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px 16px;position:relative;overflow:hidden}
+  .kpi-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;font-size:18px}
+  .kpi-val{font-size:18px;font-weight:500;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kpi-label{font-size:11px;color:var(--color-text-secondary)}
+  .kpi-trend{position:absolute;top:14px;right:14px;font-size:11px;padding:2px 7px;border-radius:20px}
+  .trend-up{background:#d1fae5;color:#065f46}
+  .trend-dn{background:#fee2e2;color:#991b1b}
+  /* PERIOD PILLS */
+  .period-bar{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+  .period-pill{padding:5px 13px;border-radius:20px;font-size:12px;cursor:pointer;border:0.5px solid var(--color-border-tertiary);background:var(--color-background-primary);color:var(--color-text-secondary);transition:all .12s}
+  .period-pill.active{background:var(--otsi-primary);color:#fff;border-color:var(--otsi-primary)}
+  /* CHARTS ROW */
+  .charts-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+  .chart-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:16px}
+  .chart-title{font-size:13px;font-weight:500;margin-bottom:12px;color:var(--color-text-secondary)}
+  /* ACTIVITY LOG */
+  .section-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:16px}
+  .section-title{font-size:13px;font-weight:500;margin-bottom:12px;color:var(--color-text-secondary)}
+  .log-item{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+  .log-item:last-child{border-bottom:none}
+  .log-dot{width:8px;height:8px;border-radius:50%;background:var(--otsi-accent);margin-top:4px;flex-shrink:0}
+  .log-time{font-size:11px;color:var(--color-text-secondary);white-space:nowrap;flex-shrink:0;width:140px}
+  .log-text{font-size:13px}
+  .log-link{color:var(--otsi-primary-light);cursor:pointer;text-decoration:underline}
+  /* TABLES */
+  .table-toolbar{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .search-input{flex:1;padding:7px 12px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);font-size:13px;max-width:260px}
+  .search-input:focus{outline:none;border-color:var(--otsi-primary-light)}
+  .btn{padding:7px 14px;border-radius:var(--border-radius-md);font-size:13px;cursor:pointer;border:0.5px solid;transition:all .12s;font-weight:400}
+  .btn-primary{background:var(--otsi-primary);color:#fff;border-color:var(--otsi-primary)}
+  .btn-primary:hover{background:var(--otsi-primary-hover)}
+  .btn-ghost{background:transparent;border-color:var(--color-border-tertiary);color:var(--color-text-secondary)}
+  .btn-ghost:hover{background:var(--color-background-secondary)}
+  .data-table{width:100%;border-collapse:collapse;font-size:13px}
+  .data-table th{text-align:left;padding:9px 12px;font-size:11px;font-weight:500;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-tertiary);white-space:nowrap}
+  .data-table td{padding:10px 12px;border-bottom:0.5px solid var(--color-border-tertiary);vertical-align:middle}
+  .data-table tr:last-child td{border-bottom:none}
+  .data-table tr:hover td{background:var(--color-background-secondary)}
+  /* BADGES */
+  .badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:500}
+  .badge-success{background:#d1fae5;color:#065f46}
+  .badge-warning{background:#fef3c7;color:#92400e}
+  .badge-danger{background:#fee2e2;color:#991b1b}
+  .badge-info{background:#dbeafe;color:#1e40af}
+  .badge-gray{background:var(--color-background-secondary);color:var(--color-text-secondary)}
+  /* MODAL OVERLAY */
+  .modal-overlay{position:absolute;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:100}
+  .modal-overlay.open{display:flex}
+  .modal{background:var(--color-background-primary);border-radius:var(--border-radius-lg);width:460px;max-height:90%;overflow-y:auto;box-shadow:none}
+  .modal-header{padding:16px 20px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:space-between}
+  .modal-header h3{font-size:15px;font-weight:500}
+  .modal-body{padding:20px}
+  .modal-footer{padding:14px 20px;border-top:0.5px solid var(--color-border-tertiary);display:flex;justify-content:flex-end;gap:8px}
+  .form-group{margin-bottom:14px}
+  .form-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:5px;display:block}
+  .form-input{width:100%;padding:8px 11px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);font-size:13px}
+  .form-input:focus{outline:none;border-color:var(--otsi-primary-light)}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  /* BOTTOM TAB (mobile feel) */
+  .page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .page-header h2{font-size:16px;font-weight:500}
+  /* STATS ROW for transactions */
+  .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+  .stat-box{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px 16px;text-align:center}
+  .stat-val{font-size:20px;font-weight:500;margin-bottom:4px}
+  .stat-lbl{font-size:11px;color:var(--color-text-secondary)}
+  .green{color:#0F5132}.red{color:#e74c3c}
+  /* SELECT */
+  .form-select{width:100%;padding:7px 11px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);font-size:13px}
+  /* COMPTA TABS */
+  .tabs{display:flex;gap:4px;margin-bottom:16px;border-bottom:0.5px solid var(--color-border-tertiary);padding-bottom:0}
+  .tab{padding:7px 14px;font-size:13px;cursor:pointer;color:var(--color-text-secondary);border-bottom:2px solid transparent;margin-bottom:-1px}
+  .tab.active{color:var(--otsi-primary);border-bottom-color:var(--otsi-primary);font-weight:500}
+  .tab-panel{display:none}
+  .tab-panel.active{display:block}
+  .compta-table{width:100%;border-collapse:collapse;font-size:13px}
+  .compta-table th{padding:8px 12px;text-align:left;font-size:11px;font-weight:500;color:var(--color-text-secondary);background:var(--color-background-secondary);border-bottom:0.5px solid var(--color-border-tertiary)}
+  .compta-table td{padding:9px 12px;border-bottom:0.5px solid var(--color-border-tertiary)}
+  .compta-table tfoot td{font-weight:500;background:var(--color-background-secondary);border-top:0.5px solid var(--color-border-tertiary)}
+  /* LOGIN */
+  .login-wrap{height:600px;display:flex}
+  .login-left{width:40%;background:var(--otsi-primary);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px;gap:16px}
+  .login-logo{width:64px;height:64px;background:rgba(255,255,255,.15);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:#fff;border:2px solid rgba(255,255,255,.3)}
+  .login-brand{color:#fff;font-size:22px;font-weight:500;text-align:center}
+  .login-tagline{color:rgba(255,255,255,.6);font-size:13px;text-align:center;line-height:1.5}
+  .login-right{flex:1;display:flex;align-items:center;justify-content:center;padding:40px;background:var(--color-background-primary)}
+  .login-form{width:100%;max-width:340px}
+  .login-form h2{font-size:18px;font-weight:500;margin-bottom:6px}
+  .login-form p{font-size:13px;color:var(--color-text-secondary);margin-bottom:24px}
+  .btn-full{width:100%;padding:10px;font-size:14px}
+  .login-hint{margin-top:16px;font-size:12px;color:var(--color-text-secondary);text-align:center}
+  .login-hint span{color:var(--otsi-primary-light);cursor:pointer}
+</style>
+
+<div class="app-shell" id="appShell">
+
+  <!-- LOGIN PAGE -->
+  <div id="loginPage" class="login-wrap" style="display:flex;width:100%;border-radius:var(--border-radius-lg);overflow:hidden">
+    <div class="login-left">
+      <div class="login-logo">OG</div>
+      <div class="login-brand">OTSI GESTION</div>
+      <div class="login-tagline">Plateforme de gestion comptable<br>d'OTSI GROUPE</div>
+    </div>
+    <div class="login-right">
+      <div class="login-form">
+        <h2>Connexion</h2>
+        <p>Accédez à votre espace de gestion</p>
+        <div class="form-group">
+          <label class="form-label">Adresse email</label>
+          <input class="form-input" type="email" value="admin@otsigestion.com" placeholder="email@exemple.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mot de passe</label>
+          <input class="form-input" type="password" value="Admin2026!" placeholder="••••••••">
+        </div>
+        <button class="btn btn-primary btn-full" onclick="doLogin()">Se connecter</button>
+        <div class="login-hint"><span>Mot de passe oublié ?</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP (hidden until login) -->
+  <div id="mainApp" style="display:none;width:100%;height:100%;display:none;flex-direction:row">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-name">OTSI GESTION</div>
+        <div class="brand-sub">OTSI GROUPE</div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-item active" onclick="navTo('dashboard',this)"><i class="ti ti-layout-dashboard" aria-hidden="true"></i>Tableau de bord</div>
+        <div class="nav-item" onclick="navTo('clients',this)"><i class="ti ti-users" aria-hidden="true"></i>Clients</div>
+        <div class="nav-item" onclick="navTo('devis',this)"><i class="ti ti-file-description" aria-hidden="true"></i>Devis<span class="nav-badge">3</span></div>
+        <div class="nav-item" onclick="navTo('factures',this)"><i class="ti ti-receipt" aria-hidden="true"></i>Factures<span class="nav-badge">2</span></div>
+        <div class="nav-item" onclick="navTo('transactions',this)"><i class="ti ti-arrows-transfer-up" aria-hidden="true"></i>Transactions</div>
+        <div class="nav-item" onclick="navTo('comptabilite',this)"><i class="ti ti-book" aria-hidden="true"></i>Comptabilité</div>
+        <div class="nav-item" onclick="navTo('rapports',this)"><i class="ti ti-chart-bar" aria-hidden="true"></i>Rapports</div>
+        <div class="nav-item" onclick="navTo('parametres',this)"><i class="ti ti-settings" aria-hidden="true"></i>Paramètres</div>
+        <div class="nav-item" onclick="navTo('utilisateurs',this)"><i class="ti ti-user-shield" aria-hidden="true"></i>Utilisateurs</div>
+      </div>
+      <div class="sidebar-footer">
+        <div class="user-chip" onclick="doLogout()">
+          <div class="user-avatar">AD</div>
+          <div><div class="user-name">Admin OTSI</div><div class="user-role">Administrateur</div></div>
+          <i class="ti ti-logout" style="color:rgba(255,255,255,.4);font-size:16px;margin-left:auto" aria-hidden="true"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN AREA -->
+    <div class="main">
+      <div class="topbar">
+        <span class="topbar-title" id="topbarTitle">Tableau de bord</span>
+        <div class="topbar-actions">
+          <button class="icon-btn" aria-label="Notifications"><i class="ti ti-bell" aria-hidden="true"></i><span class="notif-dot"></span></button>
+          <button class="icon-btn" aria-label="Mode sombre" onclick="toggleDark()"><i class="ti ti-moon" aria-hidden="true"></i></button>
+          <div class="user-avatar" style="background:#e8f5e9;color:var(--otsi-primary);font-size:12px;cursor:pointer">AD</div>
+        </div>
+      </div>
+
+      <div class="content" id="mainContent">
+
+        <!-- DASHBOARD -->
+        <div class="page active" id="page-dashboard">
+          <div class="period-bar">
+            <div class="period-pill active" onclick="setPeriod(this,'today')">Aujourd'hui</div>
+            <div class="period-pill" onclick="setPeriod(this,'week')">Cette semaine</div>
+            <div class="period-pill" onclick="setPeriod(this,'month')">Ce mois</div>
+            <div class="period-pill" onclick="setPeriod(this,'year')">Cette année</div>
+            <div class="period-pill" onclick="setPeriod(this,'custom')">Personnalisé</div>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-icon" style="background:#e8f5e9"><i class="ti ti-trending-up" style="color:#0F5132;font-size:18px" aria-hidden="true"></i></div><div class="kpi-val">47 850 000</div><div class="kpi-label">Chiffre d'affaires (XAF)</div><span class="kpi-trend trend-up">+12%</span></div>
+            <div class="kpi-card"><div class="kpi-icon" style="background:#dbeafe"><i class="ti ti-cash" style="color:#1e40af;font-size:18px" aria-hidden="true"></i></div><div class="kpi-val">38 200 000</div><div class="kpi-label">Total recettes (XAF)</div><span class="kpi-trend trend-up">+8%</span></div>
+            <div class="kpi-card"><div class="kpi-icon" style="background:#fee2e2"><i class="ti ti-arrow-down-circle" style="color:#991b1b;font-size:18px" aria-hidden="true"></i></div><div class="kpi-val">12 450 000</div><div class="kpi-label">Total dépenses (XAF)</div><span class="kpi-trend trend-dn">+3%</span></div>
+            <div class="kpi-card"><div class="kpi-icon" style="background:#fef3c7"><i class="ti ti-chart-pie" style="color:#92400e;font-size:18px" aria-hidden="true"></i></div><div class="kpi-val">25 750 000</div><div class="kpi-label">Bénéfice net (XAF)</div><span class="kpi-trend trend-up">+18%</span></div>
+            <div class="kpi-card"><div class="kpi-icon" style="background:#e8f5e9"><i class="ti ti-check" style="color:#065f46;font-size:18px" aria-hidden="true"></i></div><div class="kpi-val">24</div><div class="kpi-label">Factures payées</div><span class="kpi-trend trend-up">+4</span></div>
+            <div class="kpi-card"><div class="kpi-icon" style="background:#fee2e2"><i class="ti ti-clock" style="color:#991b1b;font-size:18px" aria-hidden="true"></i></div><div class="kpi-val">7</div><div class="kpi-label">Factures impayées</div><span class="kpi-trend trend-dn">-2</span></div>
+            <div class="kpi-card"><div class="kpi-icon" style="background:#fef3c7"><i class="ti ti-file-description" style="color:#92400e;font-size:18px" aria-hidden="true"></i></div><div class="kpi-val">5</div><div class="kpi-label">Devis en attente</div><span class="kpi-trend trend-up">+1</span></div>
+            <div class="kpi-card"><div class="kpi-icon" style="background:#dbeafe"><i class="ti ti-users" style="color:#1e40af;font-size:18px" aria-hidden="true"></i></div><div class="kpi-val">68</div><div class="kpi-label">Clients actifs</div><span class="kpi-trend trend-up">+5</span></div>
+          </div>
+          <div class="charts-row">
+            <div class="chart-card"><div class="chart-title">Évolution du chiffre d'affaires</div><div style="position:relative;height:180px"><canvas id="caChart" role="img" aria-label="Évolution CA mensuelle">CA mensuel sur 6 mois.</canvas></div></div>
+            <div class="chart-card"><div class="chart-title">Recettes vs Dépenses</div><div style="position:relative;height:180px"><canvas id="rdChart" role="img" aria-label="Recettes vs dépenses">Recettes et dépenses mensuelles.</canvas></div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+            <div class="chart-card"><div class="chart-title">Répartition des dépenses</div><div style="position:relative;height:180px"><canvas id="depChart" role="img" aria-label="Répartition dépenses par catégorie">Dépenses par catégorie.</canvas></div></div>
+            <div class="section-card">
+              <div class="section-title">Journal d'activité</div>
+              <div id="activityLog"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CLIENTS -->
+        <div class="page" id="page-clients">
+          <div class="page-header"><h2>Clients</h2><button class="btn btn-primary" onclick="openModal('clientModal')"><i class="ti ti-plus" style="font-size:14px;margin-right:4px" aria-hidden="true"></i>Nouveau client</button></div>
+          <div class="section-card">
+            <div class="table-toolbar">
+              <input class="search-input" placeholder="Rechercher un client..." oninput="filterTable(this,'clientsTable')">
+              <button class="btn btn-ghost"><i class="ti ti-filter" style="font-size:14px" aria-hidden="true"></i></button>
+            </div>
+            <table class="data-table" id="clientsTable">
+              <thead><tr><th>Nom / Entreprise</th><th>Téléphone</th><th>Email</th><th>NIF</th><th>Depuis</th><th></th></tr></thead>
+              <tbody id="clientsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- DEVIS -->
+        <div class="page" id="page-devis">
+          <div class="page-header"><h2>Devis</h2><button class="btn btn-primary" onclick="openModal('devisModal')"><i class="ti ti-plus" style="font-size:14px;margin-right:4px" aria-hidden="true"></i>Nouveau devis</button></div>
+          <div class="section-card">
+            <div class="table-toolbar">
+              <input class="search-input" placeholder="Rechercher...">
+              <select class="form-select" style="width:140px"><option>Tous les statuts</option><option>Brouillon</option><option>Envoyé</option><option>Accepté</option><option>Refusé</option></select>
+            </div>
+            <table class="data-table"><thead><tr><th>Numéro</th><th>Client</th><th>Date</th><th>Total TTC</th><th>Statut</th><th></th></tr></thead>
+            <tbody id="devisTbody"></tbody></table>
+          </div>
+        </div>
+
+        <!-- FACTURES -->
+        <div class="page" id="page-factures">
+          <div class="page-header"><h2>Factures</h2><button class="btn btn-primary" onclick="openModal('factureModal')"><i class="ti ti-plus" style="font-size:14px;margin-right:4px" aria-hidden="true"></i>Nouvelle facture</button></div>
+          <div class="section-card">
+            <div class="table-toolbar">
+              <input class="search-input" placeholder="Rechercher...">
+              <select class="form-select" style="width:160px"><option>Tous les statuts</option><option>Brouillon</option><option>Envoyée</option><option>Payée</option><option>Partiellement payée</option><option>En retard</option><option>Annulée</option></select>
+            </div>
+            <table class="data-table"><thead><tr><th>Numéro</th><th>Client</th><th>Échéance</th><th>Total TTC</th><th>Payé</th><th>Statut</th><th></th></tr></thead>
+            <tbody id="facturesTbody"></tbody></table>
+          </div>
+        </div>
+
+        <!-- TRANSACTIONS -->
+        <div class="page" id="page-transactions">
+          <div class="page-header"><h2>Transactions</h2><button class="btn btn-primary" onclick="openModal('transactionModal')"><i class="ti ti-plus" style="font-size:14px;margin-right:4px" aria-hidden="true"></i>Nouvelle transaction</button></div>
+          <div class="stats-row">
+            <div class="stat-box"><div class="stat-val green">38 200 000</div><div class="stat-lbl">Total entrées (XAF)</div></div>
+            <div class="stat-box"><div class="stat-val red">12 450 000</div><div class="stat-lbl">Total sorties (XAF)</div></div>
+            <div class="stat-box"><div class="stat-val" style="color:var(--otsi-primary)">25 750 000</div><div class="stat-lbl">Solde net (XAF)</div></div>
+          </div>
+          <div class="section-card">
+            <div class="table-toolbar">
+              <input class="search-input" placeholder="Rechercher...">
+              <select class="form-select" style="width:120px"><option>Tous types</option><option>Entrée</option><option>Sortie</option></select>
+              <select class="form-select" style="width:140px"><option>Catégories</option><option>Vente</option><option>Achat</option><option>Fournisseur</option><option>Salaire</option><option>Transport</option><option>Banque</option><option>Fiscalité</option><option>Divers</option></select>
+            </div>
+            <table class="data-table"><thead><tr><th>Référence</th><th>Date</th><th>Description</th><th>Catégorie</th><th>Moyen</th><th>Type</th><th>Montant</th></tr></thead>
+            <tbody id="transactionsTbody"></tbody></table>
+          </div>
+        </div>
+
+        <!-- COMPTABILITE -->
+        <div class="page" id="page-comptabilite">
+          <div class="page-header"><h2>Comptabilité</h2></div>
+          <div class="section-card">
+            <div class="tabs">
+              <div class="tab active" onclick="switchTab(this,'tab-journal')">Journal</div>
+              <div class="tab" onclick="switchTab(this,'tab-grandlivre')">Grand livre</div>
+              <div class="tab" onclick="switchTab(this,'tab-balance')">Balance</div>
+              <div class="tab" onclick="switchTab(this,'tab-resultat')">Résultat</div>
+              <div class="tab" onclick="switchTab(this,'tab-tva')">TVA</div>
+            </div>
+            <div class="tab-panel active" id="tab-journal">
+              <table class="compta-table" style="width:100%"><thead><tr><th>Date</th><th>Libellé</th><th>Débit</th><th>Crédit</th><th>Solde</th></tr></thead>
+              <tbody id="journalTbody"></tbody>
+              <tfoot><tr><td colspan="2">TOTAL</td><td id="totalDebit" style="color:#0F5132"></td><td id="totalCredit" style="color:#e74c3c"></td><td id="totalSolde"></td></tr></tfoot></table>
+            </div>
+            <div class="tab-panel" id="tab-grandlivre">
+              <table class="compta-table" style="width:100%"><thead><tr><th>Compte</th><th>Nb opérations</th><th>Total débits</th><th>Total crédits</th><th>Solde</th></tr></thead>
+              <tbody id="grandlivreTbody"></tbody></table>
+            </div>
+            <div class="tab-panel" id="tab-balance">
+              <table class="compta-table" style="width:100%"><thead><tr><th>Catégorie</th><th>Débit</th><th>Crédit</th><th>Solde débiteur</th><th>Solde créditeur</th></tr></thead>
+              <tbody id="balanceTbody"></tbody></table>
+            </div>
+            <div class="tab-panel" id="tab-resultat">
+              <div style="max-width:480px">
+                <div style="font-size:13px;font-weight:500;margin-bottom:12px;padding:10px 14px;background:var(--color-background-secondary);border-radius:var(--border-radius-md)">Compte de résultat — Exercice 2026</div>
+                <div id="resultatContent"></div>
+              </div>
+            </div>
+            <div class="tab-panel" id="tab-tva">
+              <table class="compta-table" style="width:100%"><thead><tr><th>Période</th><th>TVA collectée</th><th>TVA déductible</th><th>Solde à déclarer</th></tr></thead>
+              <tbody id="tvaTbody"></tbody></table>
+            </div>
+          </div>
+        </div>
+
+        <!-- RAPPORTS -->
+        <div class="page" id="page-rapports">
+          <div class="page-header"><h2>Rapports</h2>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-ghost"><i class="ti ti-file-type-pdf" style="font-size:14px;margin-right:4px" aria-hidden="true"></i>PDF</button>
+              <button class="btn btn-ghost"><i class="ti ti-table-export" style="font-size:14px;margin-right:4px" aria-hidden="true"></i>Excel</button>
+              <button class="btn btn-ghost"><i class="ti ti-file-text" style="font-size:14px;margin-right:4px" aria-hidden="true"></i>CSV</button>
+            </div>
+          </div>
+          <div class="tabs" style="margin-bottom:0">
+            <div class="tab active" onclick="switchTab(this,'rpt-mensuel')">Mensuel</div>
+            <div class="tab" onclick="switchTab(this,'rpt-hebdo')">Hebdomadaire</div>
+            <div class="tab" onclick="switchTab(this,'rpt-annuel')">Annuel</div>
+          </div>
+          <div class="tab-panel active" id="rpt-mensuel" style="margin-top:16px">
+            <div class="charts-row">
+              <div class="chart-card"><div class="chart-title">Revenus mensuels 2026</div><div style="position:relative;height:200px"><canvas id="rptChart" role="img" aria-label="Revenus mensuels 2026">Revenus mensuels.</canvas></div></div>
+              <div class="section-card">
+                <div class="section-title">Récapitulatif — Juin 2026</div>
+                <div id="rptSummary"></div>
+              </div>
+            </div>
+          </div>
+          <div class="tab-panel" id="rpt-hebdo" style="margin-top:16px"><div class="section-card"><p style="color:var(--color-text-secondary);font-size:13px">Rapport hebdomadaire disponible.</p></div></div>
+          <div class="tab-panel" id="rpt-annuel" style="margin-top:16px"><div class="section-card"><p style="color:var(--color-text-secondary);font-size:13px">Rapport annuel disponible.</p></div></div>
+        </div>
+
+        <!-- PARAMETRES -->
+        <div class="page" id="page-parametres">
+          <div class="page-header"><h2>Paramètres entreprise</h2><button class="btn btn-primary">Enregistrer</button></div>
+          <div class="section-card" style="max-width:560px">
+            <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;padding-bottom:16px;border-bottom:0.5px solid var(--color-border-tertiary)">
+              <div style="width:64px;height:64px;border-radius:12px;background:var(--otsi-primary);display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;font-weight:600">OG</div>
+              <div><button class="btn btn-ghost" style="font-size:12px"><i class="ti ti-upload" style="font-size:13px;margin-right:4px" aria-hidden="true"></i>Changer le logo</button></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Nom de l'entreprise</label><input class="form-input" value="OTSI GROUPE"></div>
+              <div class="form-group"><label class="form-label">Email</label><input class="form-input" value="contact@otsigroupe.com"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Téléphone</label><input class="form-input" value="+241 77 00 00 00"></div>
+              <div class="form-group"><label class="form-label">NIF</label><input class="form-input" value="NIF-GA-2024-00123"></div>
+            </div>
+            <div class="form-group"><label class="form-label">Adresse</label><input class="form-input" value="Boulevard de l'Indépendance, Libreville, Gabon"></div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">RCCM</label><input class="form-input" value="RCCM-LBV-2024-B-00456"></div>
+              <div class="form-group"><label class="form-label">Devise</label><select class="form-select"><option selected>XAF — Franc CFA</option></select></div>
+            </div>
+            <div class="form-group"><label class="form-label">Fuseau horaire</label><select class="form-select"><option selected>Africa/Libreville (UTC+1)</option></select></div>
+          </div>
+        </div>
+
+        <!-- UTILISATEURS -->
+        <div class="page" id="page-utilisateurs">
+          <div class="page-header"><h2>Utilisateurs</h2><button class="btn btn-primary"><i class="ti ti-user-plus" style="font-size:14px;margin-right:4px" aria-hidden="true"></i>Inviter</button></div>
+          <div class="section-card">
+            <table class="data-table"><thead><tr><th>Utilisateur</th><th>Email</th><th>Rôle</th><th>Statut</th><th>Dernière connexion</th><th></th></tr></thead>
+            <tbody id="usersTbody"></tbody></table>
+          </div>
+          <div class="section-card" style="margin-top:14px">
+            <div class="section-title">Permissions par rôle</div>
+            <table class="compta-table" style="width:100%">
+              <thead><tr><th>Action</th><th>Admin</th><th>Comptable</th><th>Gestionnaire</th><th>Consultation</th></tr></thead>
+              <tbody>
+                <tr><td>Créer / Modifier</td><td>✅</td><td>✅</td><td>✅</td><td>❌</td></tr>
+                <tr><td>Supprimer</td><td>✅</td><td>❌</td><td>❌</td><td>❌</td></tr>
+                <tr><td>Exporter</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
+                <tr><td>Paramètres</td><td>✅</td><td>❌</td><td>❌</td><td>❌</td></tr>
+                <tr><td>Utilisateurs</td><td>✅</td><td>❌</td><td>❌</td><td>❌</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div><!-- /content -->
+    </div><!-- /main -->
+  </div><!-- /mainApp -->
+
+</div><!-- /app-shell -->
+
+<!-- MODALS -->
+<div class="modal-overlay" id="clientModal">
+  <div class="modal">
+    <div class="modal-header"><h3>Nouveau client</h3><button class="icon-btn" onclick="closeModal('clientModal')"><i class="ti ti-x" aria-hidden="true"></i></button></div>
+    <div class="modal-body">
+      <div class="form-row"><div class="form-group"><label class="form-label">Nom complet</label><input class="form-input" placeholder="Jean Dupont"></div><div class="form-group"><label class="form-label">Entreprise</label><input class="form-input" placeholder="Acme SARL"></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Email</label><input class="form-input" type="email" placeholder="j.dupont@acme.com"></div><div class="form-group"><label class="form-label">Téléphone</label><input class="form-input" placeholder="+241 ..."></div></div>
+      <div class="form-group"><label class="form-label">Adresse</label><input class="form-input" placeholder="Libreville, Gabon"></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">NIF</label><input class="form-input"></div><div class="form-group"><label class="form-label">RCCM</label><input class="form-input"></div></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('clientModal')">Annuler</button><button class="btn btn-primary" onclick="addClient()">Créer le client</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="devisModal">
+  <div class="modal">
+    <div class="modal-header"><h3>Nouveau devis</h3><button class="icon-btn" onclick="closeModal('devisModal')"><i class="ti ti-x" aria-hidden="true"></i></button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Client</label><select class="form-select"><option>Sélectionner un client</option><option>Petroga International</option><option>BTP Gabon SARL</option><option>Telecom Africa</option></select></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Date</label><input class="form-input" type="date" value="2026-06-18"></div><div class="form-group"><label class="form-label">Expiration</label><input class="form-input" type="date" value="2026-07-18"></div></div>
+      <div style="border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);overflow:hidden;margin-bottom:12px">
+        <table style="width:100%;font-size:12px;border-collapse:collapse">
+          <thead style="background:var(--color-background-secondary)"><tr><th style="padding:8px">Désignation</th><th style="padding:8px">Qté</th><th style="padding:8px">P.U HT</th><th style="padding:8px">TVA%</th><th style="padding:8px">Total</th></tr></thead>
+          <tbody><tr><td style="padding:6px"><input style="border:none;background:transparent;width:100%;font-size:12px;color:var(--color-text-primary)" placeholder="Service de conseil" oninput="calcLigne()"></td><td style="padding:6px"><input id="dvQte" style="border:none;background:transparent;width:50px;font-size:12px;color:var(--color-text-primary)" value="1" type="number" oninput="calcLigne()"></td><td style="padding:6px"><input id="dvPu" style="border:none;background:transparent;width:80px;font-size:12px;color:var(--color-text-primary)" value="500000" type="number" oninput="calcLigne()"></td><td style="padding:6px"><input id="dvTva" style="border:none;background:transparent;width:40px;font-size:12px;color:var(--color-text-primary)" value="18" type="number" oninput="calcLigne()"></td><td style="padding:6px;font-size:12px;font-weight:500" id="dvTotal">590 000</td></tr></tbody>
+        </table>
+      </div>
+      <div style="text-align:right;font-size:13px;color:var(--color-text-secondary)">Total TTC : <strong id="dvTtc" style="color:var(--color-text-primary)">590 000 XAF</strong></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('devisModal')">Annuler</button><button class="btn btn-ghost">Brouillon</button><button class="btn btn-primary" onclick="addDevis()">Créer le devis</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="factureModal">
+  <div class="modal">
+    <div class="modal-header"><h3>Nouvelle facture</h3><button class="icon-btn" onclick="closeModal('factureModal')"><i class="ti ti-x" aria-hidden="true"></i></button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Client</label><select class="form-select"><option>Sélectionner un client</option><option>Petroga International</option><option>BTP Gabon SARL</option><option>Telecom Africa</option></select></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Date</label><input class="form-input" type="date" value="2026-06-18"></div><div class="form-group"><label class="form-label">Échéance</label><input class="form-input" type="date" value="2026-07-18"></div></div>
+      <div class="form-group"><label class="form-label">Montant HT (XAF)</label><input class="form-input" type="number" placeholder="1 000 000"></div>
+      <div class="form-group"><label class="form-label">Notes</label><textarea class="form-input" rows="2" placeholder="Conditions de paiement..."></textarea></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('factureModal')">Annuler</button><button class="btn btn-primary" onclick="addFacture()">Créer la facture</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="transactionModal">
+  <div class="modal">
+    <div class="modal-header"><h3>Nouvelle transaction</h3><button class="icon-btn" onclick="closeModal('transactionModal')"><i class="ti ti-x" aria-hidden="true"></i></button></div>
+    <div class="modal-body">
+      <div class="form-row"><div class="form-group"><label class="form-label">Type</label><select class="form-select"><option value="entree">Entrée</option><option value="sortie">Sortie</option></select></div><div class="form-group"><label class="form-label">Catégorie</label><select class="form-select"><option>Vente</option><option>Achat</option><option>Fournisseur</option><option>Transport</option><option>Salaire</option><option>Banque</option><option>Fiscalité</option><option>Divers</option></select></div></div>
+      <div class="form-group"><label class="form-label">Description</label><input class="form-input" placeholder="Description de l'opération"></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Montant (XAF)</label><input class="form-input" type="number" placeholder="0"></div><div class="form-group"><label class="form-label">Moyen de paiement</label><select class="form-select"><option>Espèces</option><option>Virement</option><option>Chèque</option><option>Mobile money</option><option>Carte</option></select></div></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('transactionModal')">Annuler</button><button class="btn btn-primary" onclick="closeModal('transactionModal')">Enregistrer</button></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// DATA
+const clients=[
+  {id:1,nom:"Petroga International",entreprise:"Petroga International SA",tel:"+241 01 72 34 56",email:"contact@petroga.ga",nif:"NIF-001",rccm:"RCCM-LBV-001",depuis:"12/01/2024"},
+  {id:2,nom:"BTP Gabon SARL",entreprise:"BTP Gabon SARL",tel:"+241 07 45 67 89",email:"info@btpgabon.ga",nif:"NIF-002",rccm:"RCCM-LBV-002",depuis:"03/03/2024"},
+  {id:3,nom:"Telecom Africa",entreprise:"Telecom Africa SAS",tel:"+241 06 11 22 33",email:"admin@telecomafrica.com",nif:"NIF-003",rccm:"RCCM-LBV-003",depuis:"18/05/2025"},
+  {id:4,nom:"Gabon Logistics",entreprise:"Gabon Logistics SARL",tel:"+241 02 88 99 00",email:"ops@gabonlogistics.ga",nif:"NIF-004",rccm:"RCCM-LBV-004",depuis:"22/08/2025"},
+  {id:5,nom:"AgroFresh Gabon",entreprise:"AgroFresh Gabon",tel:"+241 04 33 44 55",email:"direction@agrofresh.ga",nif:"NIF-005",rccm:"RCCM-LBV-005",depuis:"10/01/2026"},
+];
+const devis=[
+  {num:"DEV-2026-0001",client:"Petroga International",date:"02/06/2026",ttc:"4 720 000",statut:"accepte"},
+  {num:"DEV-2026-0002",client:"BTP Gabon SARL",date:"08/06/2026",ttc:"12 390 000",statut:"envoye"},
+  {num:"DEV-2026-0003",client:"Telecom Africa",date:"12/06/2026",ttc:"2 360 000",statut:"brouillon"},
+  {num:"DEV-2026-0004",client:"Gabon Logistics",date:"15/06/2026",ttc:"8 850 000",statut:"envoye"},
+  {num:"DEV-2026-0005",client:"AgroFresh Gabon",date:"17/06/2026",ttc:"1 180 000",statut:"brouillon"},
+];
+const factures=[
+  {num:"FAC-2026-0001",client:"Petroga International",echeance:"30/06/2026",ttc:"4 720 000",paye:"4 720 000",statut:"payee"},
+  {num:"FAC-2026-0002",client:"BTP Gabon SARL",echeance:"15/07/2026",ttc:"12 390 000",paye:"6 000 000",statut:"partiellement_payee"},
+  {num:"FAC-2026-0003",client:"Telecom Africa",echeance:"05/06/2026",ttc:"2 360 000",paye:"0",statut:"en_retard"},
+  {num:"FAC-2026-0004",client:"Gabon Logistics",echeance:"20/07/2026",ttc:"8 850 000",paye:"0",statut:"envoyee"},
+  {num:"FAC-2026-0005",client:"AgroFresh Gabon",echeance:"25/07/2026",ttc:"1 180 000",paye:"1 180 000",statut:"payee"},
+];
+const transactions=[
+  {ref:"TRX-2026-0001",date:"18/06/2026 14:32:15",desc:"Règlement facture FAC-2026-0001",cat:"Vente",moyen:"Virement",type:"entree",montant:"4 720 000"},
+  {ref:"TRX-2026-0002",date:"17/06/2026 09:15:22",desc:"Achat fournitures bureau",cat:"Achat",moyen:"Espèces",type:"sortie",montant:"350 000"},
+  {ref:"TRX-2026-0003",date:"16/06/2026 16:45:00",desc:"Paiement salaires — Juin 2026",cat:"Salaire",moyen:"Virement",type:"sortie",montant:"5 800 000"},
+  {ref:"TRX-2026-0004",date:"15/06/2026 11:20:10",desc:"Vente conseil — Petroga",cat:"Vente",moyen:"Virement",type:"entree",montant:"2 360 000"},
+  {ref:"TRX-2026-0005",date:"14/06/2026 08:00:00",desc:"Transport marchandises",cat:"Transport",moyen:"Espèces",type:"sortie",montant:"420 000"},
+  {ref:"TRX-2026-0006",date:"12/06/2026 14:00:00",desc:"Règlement partiel — BTP Gabon",cat:"Vente",moyen:"Chèque",type:"entree",montant:"6 000 000"},
+  {ref:"TRX-2026-0007",date:"10/06/2026 10:30:00",desc:"Taxe professionnelle 2026",cat:"Fiscalité",moyen:"Virement",type:"sortie",montant:"1 200 000"},
+  {ref:"TRX-2026-0008",date:"08/06/2026 15:15:00",desc:"Vente AgroFresh",cat:"Vente",moyen:"Mobile money",type:"entree",montant:"1 180 000"},
+];
+const users=[
+  {nom:"Admin OTSI",email:"admin@otsigestion.com",role:"Administrateur",statut:"actif",last:"18/06/2026 14:32"},
+  {nom:"Karine Mboula",email:"k.mboula@otsigroupe.com",role:"Comptable",statut:"actif",last:"18/06/2026 09:15"},
+  {nom:"Pierre Nzengue",email:"p.nzengue@otsigroupe.com",role:"Gestionnaire",statut:"actif",last:"17/06/2026 17:45"},
+  {nom:"Marie Obame",email:"m.obame@otsigroupe.com",role:"Consultation",statut:"inactif",last:"10/06/2026 11:20"},
+];
+const logs=[
+  {time:"18/06/2026  14:32:15",text:"Facture FAC-2026-0001 créée",link:"FAC-2026-0001"},
+  {time:"18/06/2026  15:18:42",text:"Paiement de 4 720 000 XAF enregistré",link:null},
+  {time:"18/06/2026  16:04:10",text:"Devis DEV-2026-0001 converti en facture",link:"DEV-2026-0001"},
+  {time:"17/06/2026  09:15:00",text:"Client Petroga International modifié",link:null},
+  {time:"16/06/2026  16:45:00",text:"Transaction TRX-2026-0003 enregistrée",link:null},
+  {time:"15/06/2026  11:20:10",text:"Devis DEV-2026-0004 envoyé par email",link:null},
+];
+
+// BADGE HELPERS
+function statusBadge(s){
+  const map={payee:"badge-success",partiellement_payee:"badge-warning",en_retard:"badge-danger",envoyee:"badge-info",brouillon:"badge-gray",annulee:"badge-danger",
+    accepte:"badge-success",envoye:"badge-info",refuse:"badge-danger",
+    actif:"badge-success",inactif:"badge-gray"};
+  const labels={payee:"Payée",partiellement_payee:"Part. payée",en_retard:"En retard",envoyee:"Envoyée",brouillon:"Brouillon",annulee:"Annulée",
+    accepte:"Accepté",envoye:"Envoyé",refuse:"Refusé",
+    actif:"Actif",inactif:"Inactif"};
+  return `<span class="badge ${map[s]||'badge-gray'}">${labels[s]||s}</span>`;
+}
+function typeBadge(t){return t==='entree'?`<span class="badge badge-success">Entrée</span>`:`<span class="badge badge-danger">Sortie</span>`;}
+
+// RENDER TABLES
+function renderClients(){
+  document.getElementById('clientsTbody').innerHTML=clients.map(c=>`<tr>
+    <td><strong style="font-size:13px">${c.nom}</strong><br><span style="font-size:11px;color:var(--color-text-secondary)">${c.entreprise}</span></td>
+    <td>${c.tel}</td><td>${c.email}</td><td>${c.nif}</td><td>${c.depuis}</td>
+    <td><button class="btn btn-ghost" style="padding:4px 10px;font-size:12px"><i class="ti ti-edit" aria-hidden="true"></i></button></td>
+  </tr>`).join('');
+}
+function renderDevis(){
+  document.getElementById('devisTbody').innerHTML=devis.map(d=>`<tr>
+    <td style="font-weight:500;font-size:13px">${d.num}</td><td>${d.client}</td><td>${d.date}</td>
+    <td style="font-weight:500">${d.ttc} XAF</td><td>${statusBadge(d.statut)}</td>
+    <td style="display:flex;gap:4px"><button class="btn btn-ghost" style="padding:4px 8px;font-size:12px"><i class="ti ti-eye" aria-hidden="true"></i></button><button class="btn btn-ghost" style="padding:4px 8px;font-size:12px"><i class="ti ti-file-type-pdf" aria-hidden="true"></i></button></td>
+  </tr>`).join('');
+}
+function renderFactures(){
+  document.getElementById('facturesTbody').innerHTML=factures.map(f=>`<tr>
+    <td style="font-weight:500;font-size:13px">${f.num}</td><td>${f.client}</td><td>${f.echeance}</td>
+    <td style="font-weight:500">${f.ttc} XAF</td><td>${f.paye} XAF</td><td>${statusBadge(f.statut)}</td>
+    <td><button class="btn btn-ghost" style="padding:4px 8px;font-size:12px"><i class="ti ti-eye" aria-hidden="true"></i></button></td>
+  </tr>`).join('');
+}
+function renderTransactions(){
+  document.getElementById('transactionsTbody').innerHTML=transactions.map(t=>`<tr>
+    <td style="font-size:12px;color:var(--color-text-secondary)">${t.ref}</td><td style="font-size:12px">${t.date}</td>
+    <td>${t.desc}</td><td><span class="badge badge-gray">${t.cat}</span></td>
+    <td style="font-size:12px">${t.moyen}</td><td>${typeBadge(t.type)}</td>
+    <td style="font-weight:500;text-align:right;color:${t.type==='entree'?'#0F5132':'#e74c3c'}">${t.type==='sortie'?'-':'+'} ${t.montant} XAF</td>
+  </tr>`).join('');
+}
+function renderUsers(){
+  document.getElementById('usersTbody').innerHTML=users.map(u=>`<tr>
+    <td><div style="display:flex;align-items:center;gap:8px">
+      <div style="width:28px;height:28px;border-radius:50%;background:var(--color-background-secondary);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:var(--otsi-primary)">${u.nom.split(' ').map(w=>w[0]).join('').slice(0,2)}</div>
+      <span style="font-size:13px">${u.nom}</span></div></td>
+    <td style="font-size:12px;color:var(--color-text-secondary)">${u.email}</td>
+    <td><span class="badge badge-gray">${u.role}</span></td>
+    <td>${statusBadge(u.statut)}</td><td style="font-size:12px;color:var(--color-text-secondary)">${u.last}</td>
+    <td><button class="btn btn-ghost" style="padding:4px 8px;font-size:12px"><i class="ti ti-edit" aria-hidden="true"></i></button></td>
+  </tr>`).join('');
+}
+function renderActivity(){
+  document.getElementById('activityLog').innerHTML=logs.map(l=>`<div class="log-item">
+    <div class="log-dot"></div><div class="log-time">${l.time}</div>
+    <div class="log-text">${l.link?`<span class="log-link">${l.link}</span> — `:''}${l.text}</div>
+  </div>`).join('');
+}
+function renderCompta(){
+  const jdata=[
+    {date:"18/06/2026",lib:"Vente Petroga International",debit:"4 720 000",credit:"0"},
+    {date:"16/06/2026",lib:"Paiement salaires Juin 2026",debit:"0",credit:"5 800 000"},
+    {date:"15/06/2026",lib:"Vente conseil Petroga",debit:"2 360 000",credit:"0"},
+    {date:"14/06/2026",lib:"Transport marchandises",debit:"0",credit:"420 000"},
+    {date:"12/06/2026",lib:"Règlement partiel BTP Gabon",debit:"6 000 000",credit:"0"},
+    {date:"10/06/2026",lib:"Taxe professionnelle",debit:"0",credit:"1 200 000"},
+  ];
+  document.getElementById('journalTbody').innerHTML=jdata.map(r=>`<tr>
+    <td style="font-size:12px;color:var(--color-text-secondary)">${r.date}</td><td>${r.lib}</td>
+    <td style="color:#0F5132;font-weight:500">${r.debit!='0'?r.debit+' XAF':''}</td>
+    <td style="color:#e74c3c;font-weight:500">${r.credit!='0'?r.credit+' XAF':''}</td>
+    <td></td></tr>`).join('');
+  document.getElementById('totalDebit').textContent='13 080 000 XAF';
+  document.getElementById('totalCredit').textContent='7 420 000 XAF';
+  document.getElementById('totalSolde').textContent='5 660 000 XAF';
+  const gl=[
+    {compte:"Ventes",nb:4,debits:"14 260 000",credits:"0",solde:"+14 260 000"},
+    {compte:"Charges salariales",nb:1,debits:"0",credits:"5 800 000",solde:"-5 800 000"},
+    {compte:"Fiscalité",nb:1,debits:"0",credits:"1 200 000",solde:"-1 200 000"},
+    {compte:"Transport",nb:1,debits:"0",credits:"420 000",solde:"-420 000"},
+    {compte:"Achats",nb:1,debits:"0",credits:"350 000",solde:"-350 000"},
+  ];
+  document.getElementById('grandlivreTbody').innerHTML=gl.map(r=>`<tr>
+    <td style="font-weight:500">${r.compte}</td><td style="text-align:center">${r.nb}</td>
+    <td style="color:#0F5132">${r.debits!='0'?r.debits+' XAF':'-'}</td>
+    <td style="color:#e74c3c">${r.credits!='0'?r.credits+' XAF':'-'}</td>
+    <td style="font-weight:500;color:${r.solde.startsWith('+')?'#0F5132':'#e74c3c'}">${r.solde} XAF</td></tr>`).join('');
+  const balance=[
+    {cat:"Ventes",d:"14 260 000",c:"0",sd:"14 260 000",sc:"0"},
+    {cat:"Charges salariales",d:"0",c:"5 800 000",sd:"0",sc:"5 800 000"},
+    {cat:"Fiscalité",d:"0",c:"1 200 000",sd:"0",sc:"1 200 000"},
+    {cat:"Transport",d:"0",c:"420 000",sd:"0",sc:"420 000"},
+  ];
+  document.getElementById('balanceTbody').innerHTML=balance.map(r=>`<tr>
+    <td>${r.cat}</td><td>${r.d} XAF</td><td>${r.c} XAF</td>
+    <td style="color:#0F5132;font-weight:500">${r.sd!='0'?r.sd+' XAF':'-'}</td>
+    <td style="color:#e74c3c;font-weight:500">${r.sc!='0'?r.sc+' XAF':'-'}</td></tr>`).join('');
+  document.getElementById('resultatContent').innerHTML=`
+    <div style="display:flex;justify-content:space-between;padding:9px 14px;border-bottom:0.5px solid var(--color-border-tertiary)"><span style="color:var(--color-text-secondary)">Produits des ventes</span><span style="color:#0F5132;font-weight:500">47 850 000 XAF</span></div>
+    <div style="display:flex;justify-content:space-between;padding:9px 14px;border-bottom:0.5px solid var(--color-border-tertiary)"><span style="color:var(--color-text-secondary)">Charges salariales</span><span style="color:#e74c3c">- 12 400 000 XAF</span></div>
+    <div style="display:flex;justify-content:space-between;padding:9px 14px;border-bottom:0.5px solid var(--color-border-tertiary)"><span style="color:var(--color-text-secondary)">Charges fiscales</span><span style="color:#e74c3c">- 2 800 000 XAF</span></div>
+    <div style="display:flex;justify-content:space-between;padding:9px 14px;border-bottom:0.5px solid var(--color-border-tertiary)"><span style="color:var(--color-text-secondary)">Autres charges</span><span style="color:#e74c3c">- 6 900 000 XAF</span></div>
+    <div style="display:flex;justify-content:space-between;padding:12px 14px;background:var(--color-background-secondary);border-radius:0 0 var(--border-radius-md) var(--border-radius-md)"><span style="font-weight:500">Résultat net</span><span style="font-weight:500;color:#0F5132;font-size:16px">25 750 000 XAF</span></div>`;
+  document.getElementById('tvaTbody').innerHTML=`
+    <tr><td>Janvier 2026</td><td style="color:#0F5132">1 274 400 XAF</td><td style="color:#e74c3c">180 000 XAF</td><td style="font-weight:500">1 094 400 XAF</td></tr>
+    <tr><td>Février 2026</td><td style="color:#0F5132">980 000 XAF</td><td style="color:#e74c3c">95 000 XAF</td><td style="font-weight:500">885 000 XAF</td></tr>
+    <tr><td>Mars 2026</td><td style="color:#0F5132">2 120 000 XAF</td><td style="color:#e74c3c">340 000 XAF</td><td style="font-weight:500">1 780 000 XAF</td></tr>
+    <tr><td>Avril 2026</td><td style="color:#0F5132">1 560 000 XAF</td><td style="color:#e74c3c">210 000 XAF</td><td style="font-weight:500">1 350 000 XAF</td></tr>
+    <tr><td>Mai 2026</td><td style="color:#0F5132">1 890 000 XAF</td><td style="color:#e74c3c">430 000 XAF</td><td style="font-weight:500">1 460 000 XAF</td></tr>
+    <tr><td>Juin 2026</td><td style="color:#0F5132">1 360 000 XAF</td><td style="color:#e74c3c">98 000 XAF</td><td style="font-weight:500">1 262 000 XAF</td></tr>`;
+  document.getElementById('rptSummary').innerHTML=`
+    <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:0.5px solid var(--color-border-tertiary)"><span style="color:var(--color-text-secondary);font-size:13px">Revenus Juin 2026</span><span style="color:#0F5132;font-weight:500">8 260 000 XAF</span></div>
+    <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:0.5px solid var(--color-border-tertiary)"><span style="color:var(--color-text-secondary);font-size:13px">Dépenses Juin 2026</span><span style="color:#e74c3c">1 970 000 XAF</span></div>
+    <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:0.5px solid var(--color-border-tertiary)"><span style="color:var(--color-text-secondary);font-size:13px">Bénéfice net</span><span style="font-weight:500;color:#0F5132">6 290 000 XAF</span></div>
+    <div style="display:flex;justify-content:space-between;padding:9px 0"><span style="color:var(--color-text-secondary);font-size:13px">Nouvelles factures</span><span>3</span></div>`;
+}
+
+// CHARTS
+let caChartInst,rdChartInst,depChartInst,rptChartInst;
+function initCharts(){
+  if(caChartInst)caChartInst.destroy();
+  if(rdChartInst)rdChartInst.destroy();
+  if(depChartInst)depChartInst.destroy();
+  const months=['Jan','Fév','Mar','Avr','Mai','Jun'];
+  const ca=document.getElementById('caChart');
+  if(ca){caChartInst=new Chart(ca,{type:'line',data:{labels:months,datasets:[{label:'CA',data:[32,38,41,35,44,48],borderColor:'#0F5132',backgroundColor:'rgba(15,81,50,.1)',tension:.4,pointRadius:3,pointBackgroundColor:'#0F5132',fill:true}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:11}}},y:{ticks:{font:{size:11},callback:v=>v+'M'}}}}})}
+  const rd=document.getElementById('rdChart');
+  if(rd){rdChartInst=new Chart(rd,{type:'bar',data:{labels:months,datasets:[{label:'Recettes',data:[28,33,36,30,40,44],backgroundColor:'rgba(15,81,50,.75)',borderRadius:4},{label:'Dépenses',data:[10,12,14,11,13,12],backgroundColor:'rgba(231,76,60,.65)',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:11}}},y:{ticks:{font:{size:11},callback:v=>v+'M'}}}}})}
+  const dep=document.getElementById('depChart');
+  if(dep){depChartInst=new Chart(dep,{type:'doughnut',data:{labels:['Salaires','Fiscalité','Achats','Transport','Divers'],datasets:[{data:[47,23,14,9,7],backgroundColor:['#0F5132','#198754','#20c997','#6ea8fe','#adb5bd'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}})}
+  const rpt=document.getElementById('rptChart');
+  if(rpt){rptChartInst=new Chart(rpt,{type:'bar',data:{labels:months,datasets:[{label:'Revenus',data:[32,38,41,35,44,48],backgroundColor:'rgba(15,81,50,.8)',borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:11}}},y:{ticks:{font:{size:11},callback:v=>v+'M'}}}}})}
+}
+
+// NAV
+const pageTitles={dashboard:'Tableau de bord',clients:'Clients',devis:'Devis',factures:'Factures',transactions:'Transactions',comptabilite:'Comptabilité',rapports:'Rapports',parametres:'Paramètres',utilisateurs:'Utilisateurs'};
+function navTo(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(el)el.classList.add('active');
+  document.getElementById('topbarTitle').textContent=pageTitles[id]||id;
+  if(id==='dashboard')setTimeout(initCharts,50);
+  if(id==='rapports')setTimeout(initCharts,50);
+}
+
+// MODALS
+function openModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+
+// PERIOD
+function setPeriod(el){
+  document.querySelectorAll('.period-pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// TABS
+function switchTab(el,panelId){
+  const section=el.closest('.section-card,.page');
+  section.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  section.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  const panel=document.getElementById(panelId);
+  if(panel)panel.classList.add('active');
+}
+
+// CALC DEVIS
+function calcLigne(){
+  const q=parseFloat(document.getElementById('dvQte').value)||0;
+  const pu=parseFloat(document.getElementById('dvPu').value)||0;
+  const tva=parseFloat(document.getElementById('dvTva').value)||0;
+  const ttc=q*pu*(1+tva/100);
+  const fmt=v=>new Intl.NumberFormat('fr-FR').format(Math.round(v));
+  document.getElementById('dvTotal').textContent=fmt(ttc);
+  document.getElementById('dvTtc').textContent=fmt(ttc)+' XAF';
+}
+
+// ADD ACTIONS
+function addClient(){
+  clients.unshift({id:clients.length+1,nom:"Nouveau Client",entreprise:"Entreprise SARL",tel:"+241 ...",email:"contact@exemple.ga",nif:"NIF-NEW",rccm:"RCCM-NEW",depuis:new Date().toLocaleDateString('fr-FR')});
+  renderClients();closeModal('clientModal');
+}
+function addDevis(){
+  devis.unshift({num:`DEV-2026-${String(devis.length+1).padStart(4,'0')}`,client:"Nouveau client",date:new Date().toLocaleDateString('fr-FR'),ttc:"590 000",statut:"brouillon"});
+  renderDevis();closeModal('devisModal');
+}
+function addFacture(){
+  factures.unshift({num:`FAC-2026-${String(factures.length+1).padStart(4,'0')}`,client:"Nouveau client",echeance:new Date().toLocaleDateString('fr-FR'),ttc:"1 180 000",paye:"0",statut:"brouillon"});
+  renderFactures();closeModal('factureModal');
+}
+
+// FILTER TABLE
+function filterTable(input,tableId){
+  const v=input.value.toLowerCase();
+  document.querySelectorAll(`#${tableId} tbody tr`).forEach(tr=>{
+    tr.style.display=tr.textContent.toLowerCase().includes(v)?'':'none';
+  });
+}
+
+// DARK MODE
+function toggleDark(){
+  document.documentElement.classList.toggle('dark');
+}
+
+// LOGIN/LOGOUT
+function doLogin(){
+  document.getElementById('loginPage').style.display='none';
+  const app=document.getElementById('mainApp');
+  app.style.display='flex';
+  renderClients();renderDevis();renderFactures();renderTransactions();renderUsers();renderActivity();renderCompta();
+  setTimeout(initCharts,100);
+}
+function doLogout(){
+  document.getElementById('mainApp').style.display='none';
+  document.getElementById('loginPage').style.display='flex';
+}
+
+// Clickaway modals
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+  o.addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
+});
+</script>
